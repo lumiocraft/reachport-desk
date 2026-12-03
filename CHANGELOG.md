@@ -10,5 +10,6 @@ The first release of the new project: the same remote control, rebuilt around a 
 - **Copy that says what will happen.** Confirmations name the timeout, the force-close and what is lost, before you agree.
 - **Settings in the panel.** Close timeout, never-close list and start with Windows, written back to `config.ini`.
 - **No message boxes.** The panel is the program's surface; the background program never opens a dialog.
+- **The app list leaves the overlay alone.** NVIDIA Overlay, NVIDIA Share and the `nvsphelper` processes are never offered as closeable, and hidden helper windows are filtered out of the list, so a safe shutdown cannot close the overlay by accident.
 - **Session-token panel.** Loopback only, `HttpOnly` cookie, JSON-only POSTs, 401 for everything else.
 - **A test suite for the decisions that matter**: authorization, pairing, confirmation, the safe sequence, cancellation, stale commands, token leaks, and the panel's session.

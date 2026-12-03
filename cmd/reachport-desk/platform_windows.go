@@ -272,11 +272,7 @@ func (p *winPlatform) Media(k string) error {
 }
 
 func (p *winPlatform) ListApps() ([]App, error) {
-	out, err := ps(`
-$ex=@('explorer','TextInputHost','SearchHost','StartMenuExperienceHost','ShellExperienceHost','LockApp',$env:LR_SELF)
-if ($env:LR_NEVER) { $ex += ($env:LR_NEVER -split ',' | Where-Object { $_ -ne '' }) }
-$r=@(Get-Process | Where-Object { $_.MainWindowHandle -ne 0 -and $_.MainWindowTitle -ne '' -and ($ex -notcontains $_.ProcessName) } | Select-Object Id,ProcessName,MainWindowTitle)
-ConvertTo-Json -InputObject $r -Compress`, "LR_SELF="+p.self, "LR_NEVER="+strings.Join(p.never, ","))
+	out, err := ps(listAppsScript, "LR_SELF="+p.self, "LR_NEVER="+strings.Join(p.never, ","))
 	if err != nil {
 		return nil, err
 	}
