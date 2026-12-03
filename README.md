@@ -30,7 +30,7 @@ The control panel is the program's own window, not a page in a browser. It looks
 The chat is the same product on your phone. Six buttons in two rows, one tap to a group, and no wall of nineteen buttons:
 
 <p align="center">
-  <img src="docs/screenshots/chat.png" alt="The Telegram chat: status line, grouped buttons, a shutdown that explains itself" width="360">
+  <img src="docs/screenshots/chat.png" alt="The Telegram chat: the laptop's status line, six group buttons, and the Power menu with its shutdown explanation" width="360">
 </p>
 
 These are real screenshots of the program running with a stand-in machine (`ReachportDesk.exe demo`), so no personal data is in them. The chat image is a drawing of the chat built from the exact strings the bot sends, not a photo of Telegram.
