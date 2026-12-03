@@ -131,6 +131,6 @@ The Windows code paths (the Win32 calls behind the status numbers, the screensho
 
 ## Credits
 
-Created by **Ahmed Mohamed Gomaa** ([lumiocraft](https://github.com/lumiocraft)). Released under the [MIT License](LICENSE). Copyright (c) 2026 Ahmed Mohamed Gomaa (lumiocraft).
+Created by **Lumiocraft** ([lumiocraft](https://github.com/lumiocraft)). Released under the [MIT License](LICENSE). Copyright (c) 2026 Lumiocraft.
 
 The panel uses [Inter](https://github.com/rsms/inter) by Rasmus Andersson under the SIL Open Font License 1.1 (`cmd/reachport-desk/assets/OFL.txt`).
