@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Reachport Desk — chat preview</title>
+<style>
+  /* A drawing of the chat, built from the exact strings the bot sends.
+     It is a design preview, not a screenshot of Telegram. */
+  @font-face {
+    font-family: "Inter";
+    font-weight: 400 700;
+    src: url("../../cmd/reachport-desk/assets/inter.woff2") format("woff2");
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px;
+    background: #0b0c0e;
+    font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+    display: flex;
+    justify-content: center;
+  }
+  .phone {
+    width: 420px;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #0e1621;
+    border: 1px solid #232b36;
+    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+  }
+  .chat-head {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; background: #17212b; border-bottom: 1px solid #101820;
+  }
+  .avatar {
+    width: 34px; height: 34px; border-radius: 50%; background: #17181a;
+    display: grid; place-items: center; flex: none;
+  }
+  .avatar svg { width: 22px; height: 22px; }
+  .who b { display: block; color: #fff; font-size: 14px; font-weight: 600; }
+  .who span { color: #7d8b99; font-size: 11.5px; }
+  .body { padding: 14px 12px 18px; display: grid; gap: 10px; }
+
+  .bubble {
+    background: #182533; border-radius: 12px 12px 12px 4px;
+    padding: 8px 11px 6px; color: #eef2f6; font-size: 13.5px; line-height: 1.45;
+    max-width: 330px;
+  }
+  .txt { white-space: pre-wrap; }
+  .bubble .time { display: block; text-align: right; color: #6b7885; font-size: 10.5px; margin-top: 3px; }
+  .keys { display: grid; gap: 4px; margin-top: 6px; }
+  .row { display: grid; gap: 4px; grid-auto-flow: column; }
+  .key {
+    background: rgba(255,255,255,.055); border-radius: 7px; text-align: center;
+    color: #79b8f3; font-size: 12.5px; padding: 8px 4px; font-weight: 500;
+  }
+  .key.back { color: #93a4b3; }
+  .key.danger { color: #f0857a; }
+  .key.yes { color: #79b8f3; }
+  .caption { color: #5f6b77; font-size: 11px; margin: 16px 4px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div>
+  <div class="phone">
+    <div class="chat-head">
+      <div class="avatar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g fill="none" stroke="#f4f3ef" stroke-width="1.6"><circle cx="9.4" cy="12" r="5.4"/><circle cx="14.6" cy="12" r="5.4"/></g>
+          <circle cx="12" cy="12" r="1.6" fill="#e17a5e"/>
+        </svg>
+      </div>
+      <div class="who"><b>Reachport Desk</b><span>bot</span></div>
+    </div>
+    <div class="body">
+
+      <div class="bubble"><div class="txt">Laptop is on
+Thu 3 Dec, 07:12 · 87% charging
+Windows booted a moment ago</div>
+
+<span class="time">07:12</span></div>
+
+      <div class="bubble"><div class="txt">Reachport · laptop online
+DESKTOP-8H2K · 87% charging · up 2h 14m
+
+Pick a group. Every action here is the same as the one in the control panel on the laptop.</div>
+
+        <div class="keys">
+          <div class="row"><div class="key">Power</div><div class="key">Screen</div><div class="key">Sound</div></div>
+          <div class="row"><div class="key">Apps</div><div class="key">Screenshot</div><div class="key">Status</div></div>
+        </div>
+        <span class="time">07:12</span>
+      </div>
+
+      <div class="bubble"><div class="txt">Power
+Shut down and Restart are safe: every app is asked to close first, and you confirm before anything happens.</div>
+
+        <div class="keys">
+          <div class="row"><div class="key danger">Shut down</div><div class="key">Restart</div></div>
+          <div class="row"><div class="key">Sleep</div><div class="key">Hibernate</div></div>
+          <div class="row"><div class="key">Lock</div></div>
+          <div class="row"><div class="key">Cancel shutdown</div></div>
+          <div class="row"><div class="key back">Back</div></div>
+        </div>
+        <span class="time">07:13</span>
+      </div>
+
+      <div class="bubble"><div class="txt">Shut down the laptop?
+
+Every open app is asked to close first (30s). Apps that ignore it, like one waiting on a "Save changes?" box, are force-closed after a short warning, and unsaved work in them is lost.
+
+You can cancel any time before it finishes.</div>
+
+        <div class="keys">
+          <div class="row"><div class="key yes">Yes, shut down safely</div><div class="key">No</div></div>
+        </div>
+        <span class="time">07:13</span>
+      </div>
+
+    </div>
+  </div>
+  <p class="caption">Design preview drawn from the strings the bot sends. Not a photo of Telegram.</p>
+</div>
+</body>
+</html>

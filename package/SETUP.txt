@@ -1,0 +1,31 @@
+Reachport Desk - setup (about 3 minutes)
+
+1. Extract this whole zip into a folder you will keep, for example C:\ReachportDesk.
+2. Double-click Install.bat. It reads out each step and says whether the program is
+   running. Your browser then opens the control panel.
+3. In the panel, paste a bot token. To get one (free): in Telegram open @BotFather,
+   send /newbot, pick any name and a username ending in "bot", copy the token it sends.
+4. Open your new bot in Telegram and press Start. The panel shows a 6-digit code;
+   type it to the bot. Done: the panel and the chat both work from now on.
+
+From then on it starts with Windows and tells you "Laptop is on" in Telegram each time
+the laptop starts or wakes up. To remove it: double-click Uninstall.bat.
+
+Notes
+- Only the Telegram account you paired can control the laptop.
+- The panel is served on 127.0.0.1 only: no port is open to your network.
+- It cannot turn on a laptop that is fully powered off, and cannot hear you while it sleeps.
+- Windows SmartScreen may warn because the program is not code-signed: More info, Run anyway.
+- Keep the folder where it is (the startup entry points to it). If you move it, run
+  Install.bat again.
+- config.ini holds the token and two settings: close_timeout_seconds (how long apps get to
+  close during a safe shutdown) and never_close (programs that must never be closed,
+  for example never_close=AnyDesk).
+
+بالعربي
+1. فك ضغط الملف كله في فولدر هتسيبه مكانه، مثلا C:\ReachportDesk
+2. دوس دبل كليك على Install.bat، وبعدها هيفتح المتصفح على لوحة التحكم.
+3. الصق التوكن: افتح @BotFather في تليجرام، ابعت /newbot، اختار اسم وusername ينتهي بـ bot،
+   وانسخ التوكن اللي هيبعته.
+4. افتح البوت بتاعك واضغط Start، واكتب الكود اللي هيظهر في اللوحة.
+لو ظهر تحذير SmartScreen: More info ثم Run anyway. للإلغاء: Uninstall.bat

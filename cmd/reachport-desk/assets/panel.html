@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Reachport Desk</title>
+<link rel="icon" href="/assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/panel.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9.2" cy="12" r="6.1"/><circle cx="14.8" cy="12" r="6.1"/><circle class="dot" cx="12" cy="12" r="1.7"/>
+    </svg>
+    <span class="wordmark">Reachport</span><span class="tag">Desk</span>
+  </div>
+  <div class="topbar-right">
+    <span id="link-chip" class="chip chip-quiet"><i class="led"></i><span id="link-text">Starting</span></span>
+    <span id="host-chip" class="chip chip-quiet mono"></span>
+    <span id="ver-chip" class="chip chip-quiet mono"></span>
+    <a id="tg-link" class="btn btn-quiet" href="#" target="_blank" rel="noopener" hidden>Open in Telegram</a>
+  </div>
+</header>
+
+<!-- setup: first run, no token yet -->
+<section id="setup" class="setup" hidden>
+  <div class="setup-card">
+    <svg class="mark mark-lg" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="9.2" cy="12" r="6.1"/><circle cx="14.8" cy="12" r="6.1"/><circle class="dot" cx="12" cy="12" r="1.7"/>
+    </svg>
+    <h1>Set up Reachport Desk</h1>
+    <p class="lede">One bot token, one pairing, done. Nothing here needs an account, a server or a paid plan.</p>
+
+    <ol class="steps">
+      <li><span class="n">1</span><div><b>Open @BotFather in Telegram</b><p>Send <code>/newbot</code>, pick any name, and a username that ends in <code>bot</code>.</p></div></li>
+      <li><span class="n">2</span><div><b>Copy the token it sends you</b><p>It looks like <code class="mono">123456789:AAE…</code>. Treat it like a password.</p></div></li>
+      <li><span class="n">3</span><div><b>Paste it below</b><p>Then open your bot and press Start. This panel shows a code to finish pairing.</p></div></li>
+    </ol>
+
+    <form id="token-form" autocomplete="off">
+      <label for="token">Bot token</label>
+      <div class="row">
+        <input id="token" name="token" class="input mono" type="text" spellcheck="false" placeholder="123456789:AAE…" autofocus>
+        <button id="connect" class="btn btn-primary" type="submit">Connect</button>
+      </div>
+      <p id="setup-error" class="error" role="alert" hidden></p>
+    </form>
+    <p class="fineprint">The token is stored in <code>config.ini</code> next to the program and is never logged. Reachport only talks out to Telegram, so nothing can connect into this laptop.</p>
+  </div>
+</section>
+
+<!-- dashboard -->
+<main id="dash" hidden>
+
+  <div class="page">
+    <div>
+      <h1>Laptop control</h1>
+      <p id="page-sub">Checking the machine…</p>
+    </div>
+  </div>
+
+  <section id="pair-banner" class="banner" hidden>
+    <div>
+      <b>Waiting for you to pair</b>
+      <p>Open your bot in Telegram, press Start, then type this code there. It proves you are the one at this laptop.</p>
+    </div>
+    <div class="pair-code">
+      <span id="pair-code" class="mono">······</span>
+      <span id="pair-left" class="mono sub">10:00</span>
+    </div>
+  </section>
+
+  <div class="grid">
+    <section class="card span-8" aria-labelledby="h-machine">
+      <div class="card-head">
+        <h2 id="h-machine">Status</h2>
+      </div>
+      <div class="battery">
+        <div class="battery-value"><span id="bat-pct">—</span><small>%</small></div>
+        <div class="battery-info">
+          <div id="bat-state" class="battery-state">—</div>
+          <div class="meter" role="presentation"><i id="bat-bar" style="width:0%"></i></div>
+        </div>
+      </div>
+      <dl class="stats">
+        <div><dt>Processor</dt><dd><span id="cpu">—</span><small>%</small></dd><div class="meter thin"><i id="cpu-bar" style="width:0%"></i></div></div>
+        <div><dt>Memory</dt><dd><span id="ram">—</span></dd><div class="meter thin"><i id="ram-bar" style="width:0%"></i></div></div>
+        <div><dt>Disk C:</dt><dd><span id="disk">—</span></dd><div class="meter thin"><i id="disk-bar" style="width:0%"></i></div></div>
+      </dl>
+      <p class="card-foot mono" id="uptime"></p>
+    </section>
+
+    <section class="card span-4" aria-labelledby="h-tg">
+      <div class="card-head"><h2 id="h-tg">Telegram</h2></div>
+      <dl class="kv">
+        <div><dt>Bot</dt><dd id="kv-bot" class="mono">—</dd></div>
+        <div><dt>Paired account</dt><dd id="kv-owner" class="mono">not yet</dd></div>
+        <div><dt>Connection</dt><dd id="kv-conn">—</dd></div>
+      </dl>
+      <a id="tg-open" class="btn btn-primary wide" href="#" target="_blank" rel="noopener">Open the bot in Telegram</a>
+      <p class="fineprint">Only the paired account can send commands. Everyone else is ignored.</p>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card span-8" aria-labelledby="h-controls">
+      <div class="card-head">
+        <h2 id="h-controls">Controls</h2>
+        <span class="hint">Same actions as the buttons in your chat</span>
+      </div>
+
+      <div class="group">
+        <h3>Power</h3>
+        <div class="actions">
+          <button class="btn btn-danger" data-act="shutdown"><svg class="i" viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.6 6.6a8 8 0 1 0 10.8 0"/></svg>Shut down</button>
+          <button class="btn" data-act="restart"><svg class="i" viewBox="0 0 24 24"><path d="M3.5 12a8.5 8.5 0 1 0 2.9-6.4"/><path d="M3 4v4.5h4.5"/></svg>Restart</button>
+          <button class="btn" data-act="sleep"><svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>Sleep</button>
+          <button class="btn" data-act="hibernate"><svg class="i" viewBox="0 0 24 24"><path d="M4 15h16"/><path d="M7 15V9h4a3 3 0 0 1 0 6"/><path d="M15 9v6"/></svg>Hibernate</button>
+          <button class="btn" data-act="lock"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Lock</button>
+          <button class="btn" data-act="cancel">Cancel shutdown</button>
+        </div>
+        <p class="note">Shut down and Restart are safe: every app is asked to close first, and you confirm before anything happens.</p>
+      </div>
+
+      <div class="group">
+        <h3>Screen</h3>
+        <div class="actions">
+          <button class="btn" data-act="screenshot"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="6.5" width="18" height="12.5" rx="2"/><circle cx="12" cy="12.8" r="3.2"/></svg>Take a screenshot</button>
+        </div>
+        <div class="slider-row">
+          <label for="bright">Brightness</label>
+          <input id="bright" type="range" min="0" max="100" step="5" value="50">
+          <output id="bright-out" class="mono">—</output>
+        </div>
+        <p class="note">Brightness works on laptop panels. Most external monitors do not accept it.</p>
+      </div>
+
+      <div class="group">
+        <h3>Sound and media</h3>
+        <div class="actions">
+          <button class="btn btn-icon" data-act="voldown" title="Quieter"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12L7.5 14.5H4z"/></svg>Quieter</button>
+          <button class="btn btn-icon" data-act="mute" title="Mute"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12L7.5 14.5H4z"/><path d="m16 10 4 4m0-4-4 4"/></svg>Mute</button>
+          <button class="btn btn-icon" data-act="volup" title="Louder"><svg class="i" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 6v12L7.5 14.5H4z"/><path d="M15.5 9.5a4 4 0 0 1 0 5"/><path d="M18 7a7.5 7.5 0 0 1 0 10"/></svg>Louder</button>
+          <span class="sep"></span>
+          <button class="btn btn-icon" data-act="prev" title="Previous track"><svg class="i" viewBox="0 0 24 24"><path d="M18 6v12L9 12z"/><path d="M6 6v12"/></svg>Previous</button>
+          <button class="btn btn-icon" data-act="play" title="Play or pause"><svg class="i" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></svg>Play</button>
+          <button class="btn btn-icon" data-act="next" title="Next track"><svg class="i" viewBox="0 0 24 24"><path d="M6 6v12l9-6z"/><path d="M18 6v12"/></svg>Next</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card span-4" aria-labelledby="h-act">
+      <div class="card-head"><h2 id="h-act">Activity</h2><span class="hint">This session</span></div>
+      <ul id="activity" class="activity"><li class="empty">Nothing yet.</li></ul>
+    </section>
+  </div>
+
+  <div class="grid">
+    <section class="card span-8" aria-labelledby="h-apps">
+      <div class="card-head">
+        <h2 id="h-apps">Open windows</h2>
+        <span class="hint" id="apps-count"></span>
+      </div>
+      <table class="apps">
+        <thead><tr><th>Program</th><th>Window</th><th class="right">Close</th></tr></thead>
+        <tbody id="apps-body"><tr><td colspan="3" class="empty">Reading the open windows…</td></tr></tbody>
+      </table>
+      <form id="open-form" class="open-row" autocomplete="off">
+        <input id="open-name" class="input" type="text" placeholder="Open a program: notepad, chrome, calc…" spellcheck="false">
+        <button class="btn" type="submit">Open</button>
+      </form>
+      <p class="note">Closing asks the app to close, like clicking its X. A program waiting on a Save box stays open until you deal with it.</p>
+    </section>
+
+    <section class="card span-4" aria-labelledby="h-settings">
+      <div class="card-head"><h2 id="h-settings">Settings</h2></div>
+      <form id="settings-form">
+        <label for="close-timeout">Apps get to close politely for</label>
+        <div class="row tight">
+          <input id="close-timeout" class="input mono" type="number" min="5" max="600" step="5">
+          <span class="unit">seconds</span>
+        </div>
+        <label for="never-close">Never close these programs</label>
+        <input id="never-close" class="input" type="text" placeholder="AnyDesk, TeamViewer" spellcheck="false">
+        <label class="check">
+          <input id="autostart" type="checkbox">
+          <span>Start with Windows</span>
+        </label>
+        <button class="btn btn-primary wide" type="submit">Save settings</button>
+      </form>
+      <p class="fineprint">Stored in <code>config.ini</code>, next to the program.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <span>Reachport Desk <span id="foot-ver" class="mono"></span></span>
+  <span>This page is served on 127.0.0.1 only. Nothing leaves this laptop except your own messages to Telegram.</span>
+</footer>
+
+<dialog id="confirm" class="dialog">
+  <h2 id="confirm-title">Shut down the laptop?</h2>
+  <p id="confirm-body"></p>
+  <div class="dialog-actions">
+    <button id="confirm-no" class="btn" type="button">Cancel</button>
+    <button id="confirm-yes" class="btn btn-danger" type="button">Shut down safely</button>
+  </div>
+</dialog>
+
+<dialog id="shot" class="dialog dialog-wide">
+  <div class="shot-head"><h2>Screenshot</h2><span id="shot-time" class="mono hint"></span></div>
+  <img id="shot-img" alt="A screenshot of this laptop, taken just now">
+  <div class="dialog-actions"><button id="shot-close" class="btn" type="button">Close</button></div>
+</dialog>
+
+<div id="toasts" class="toasts" aria-live="polite"></div>
+
+<script src="/assets/panel.js"></script>
+</body>
+</html>

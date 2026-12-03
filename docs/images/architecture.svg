@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 250" width="1000" height="250" role="img" aria-label="Phone to Telegram to laptop, with the laptop making every call">
+  <rect width="1000" height="250" fill="#f4f3ef"/>
+  <g font-family="Inter, Segoe UI, system-ui, sans-serif" fill="#17181a">
+    <rect x="40" y="70" width="150" height="110" rx="12" fill="#ffffff" stroke="#d3d0c6"/>
+    <rect x="100" y="82" width="30" height="3" rx="1.5" fill="#d3d0c6"/>
+    <text x="115" y="135" font-size="14" font-weight="600" text-anchor="middle">Your phone</text>
+    <text x="115" y="155" font-size="12" fill="#6d6e69" text-anchor="middle">Telegram</text>
+    <rect x="425" y="70" width="150" height="110" rx="12" fill="#ffffff" stroke="#d3d0c6"/>
+    <text x="500" y="128" font-size="14" font-weight="600" text-anchor="middle">Telegram</text>
+    <text x="500" y="148" font-size="11.5" fill="#6d6e69" text-anchor="middle">api.telegram.org</text>
+    <rect x="810" y="70" width="150" height="110" rx="12" fill="#ffffff" stroke="#d3d0c6"/>
+    <text x="885" y="128" font-size="14" font-weight="600" text-anchor="middle">This laptop</text>
+    <text x="885" y="148" font-size="11.5" fill="#6d6e69" text-anchor="middle">Reachport Desk</text>
+    <g stroke="#17181a" stroke-width="1.4" fill="none">
+      <path d="M195 110 H 415"/><path d="M405 105 L 415 110 L 405 115"/>
+      <path d="M815 110 H 585"/><path d="M595 105 L 585 110 L 595 115"/>
+    </g>
+    <text x="305" y="100" font-size="11.5" fill="#6d6e69" text-anchor="middle">you send a button</text>
+    <text x="700" y="100" font-size="11.5" fill="#6d6e69" text-anchor="middle">the laptop asks, every few seconds</text>
+    <circle cx="46" cy="207" r="4" fill="#a2371f"/>
+    <text x="59" y="211" font-size="11.5" fill="#6d6e69">outbound HTTPS only: no open port, no router change</text>
+  </g>
+</svg>
