@@ -13,6 +13,12 @@ Two things make it different from a remote-desktop app:
 
 One small program, one setup file, one `config.ini`, no account, no paid plan.
 
+## Start here
+
+1. Download **ReachportDesk-Setup-2.2.0.exe** from the [latest release](../../releases/latest) and run it. It installs for you alone, no administrator password.
+2. Open **Reachport Desk** from the Start Menu and paste a Telegram bot token into the window. Get one free in Telegram: **@BotFather** → `/newbot`.
+3. Open your bot in Telegram, press **Start**, then type the 6-digit code the window shows. The laptop then messages you **"Laptop is on"** whenever it starts or wakes.
+
 ## What it looks like
 
 The control panel is the program's own window, not a page in a browser. It looks and behaves like any other Windows 11 program: a navigation rail, your Windows light or dark theme, and every action on it is the same action the chat buttons run.
