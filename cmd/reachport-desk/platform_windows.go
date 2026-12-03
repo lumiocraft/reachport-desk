@@ -428,14 +428,6 @@ func (p *winPlatform) readBrightness() (int, error) {
 	return n, nil
 }
 
-// openPanel hands a loopback URL to the desktop's default browser. The panel is
-// the program's window: no browser chrome is assumed, the page draws its own frame.
-func openPanel(url string) error {
-	c := exec.Command("rundll32.exe", "url.dll,FileProtocolHandler", url)
-	hide(c)
-	return c.Start()
-}
-
 // autostartEnabled reports whether the Windows startup entry is set.
 func autostartEnabled() bool {
 	out, err := runCmd("reg", "query", runKey, "/v", "ReachportDesk")

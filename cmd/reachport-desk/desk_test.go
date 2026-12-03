@@ -482,113 +482,48 @@ func TestSettingsAreValidated(t *testing.T) {
 	}
 }
 
-// ---- the panel ----
+// ---- the window ----
 
-func newTestPanel(t *testing.T) (*Panel, *Desk) {
-	t.Helper()
-	d := &Desk{
-		cfgPath: filepath.Join(t.TempDir(), "config.ini"),
-		plat:    newFakePlat(),
-		act:     newActivity(20),
-		log:     log.New(io.Discard, "", 0),
-		cfg:     Config{Token: token, OwnerID: owner, CloseTimeoutSeconds: 30},
-	}
-	d.bot = NewBot(d.cfg, NewTelegram("http://127.0.0.1:1", token), d.plat, d.log)
-	p, err := NewPanel(d)
+func TestTheWindowIsOneSelfContainedDocument(t *testing.T) {
+	html, err := uiHTML("<script>/* bridge */</script>")
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() { p.Close() })
-	return p, d
-}
-
-func get(t *testing.T, url string, cookie *http.Cookie) (*http.Response, string) {
-	t.Helper()
-	req, _ := http.NewRequest("GET", url, nil)
-	if cookie != nil {
-		req.AddCookie(cookie)
+	if !strings.Contains(html, "/* bridge */") {
+		t.Fatal("the bridge was not put into the document")
 	}
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
+	if strings.Contains(html, bridgePlaceholder) {
+		t.Fatal("the bridge placeholder was left in the document")
 	}
-	body, _ := io.ReadAll(res.Body)
-	res.Body.Close()
-	return res, string(body)
-}
-
-func TestPanelRefusesAnyoneWithoutTheSession(t *testing.T) {
-	p, _ := newTestPanel(t)
-	base := "http://" + p.ln.Addr().String()
-	res, _ := get(t, base+"/api/state", nil)
-	if res.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("state without a session gave %d", res.StatusCode)
-	}
-	res, _ = get(t, base+"/api/state", &http.Cookie{Name: "rd_session", Value: "guessed"})
-	if res.StatusCode != http.StatusUnauthorized {
-		t.Fatalf("a guessed session gave %d", res.StatusCode)
-	}
-	res, body := get(t, base+"/api/state", &http.Cookie{Name: "rd_session", Value: p.token})
-	if res.StatusCode != http.StatusOK || !strings.Contains(body, "TEST-PC") {
-		t.Fatalf("the real session failed: %d %s", res.StatusCode, body)
-	}
-}
-
-func TestPanelOnlyAcceptsJSONPosts(t *testing.T) {
-	p, _ := newTestPanel(t)
-	base := "http://" + p.ln.Addr().String()
-	cookie := &http.Cookie{Name: "rd_session", Value: p.token}
-	req, _ := http.NewRequest("POST", base+"/api/do", strings.NewReader(`{"action":"lock"}`))
-	req.AddCookie(cookie)
-	req.Header.Set("Content-Type", "text/plain")
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	res.Body.Close()
-	if res.StatusCode != http.StatusUnsupportedMediaType {
-		t.Fatalf("a plain-text post was accepted: %d", res.StatusCode)
-	}
-}
-
-func TestPanelActionsGoThroughTheSameCode(t *testing.T) {
-	p, d := newTestPanel(t)
-	base := "http://" + p.ln.Addr().String()
-	cookie := &http.Cookie{Name: "rd_session", Value: p.token}
-	req, _ := http.NewRequest("POST", base+"/api/do", strings.NewReader(`{"action":"lock"}`))
-	req.AddCookie(cookie)
-	req.Header.Set("Content-Type", "application/json")
-	res, err := http.DefaultClient.Do(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	res.Body.Close()
-	if res.StatusCode != http.StatusOK {
-		t.Fatalf("lock from the panel gave %d", res.StatusCode)
-	}
-	if !d.plat.(*fakePlat).did("lock") {
-		t.Fatal("the panel action did not reach the platform")
-	}
-}
-
-func TestPanelTokenPageSetsTheCookieOnce(t *testing.T) {
-	p, _ := newTestPanel(t)
-	client := &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
-	res, err := client.Get(p.URL())
-	if err != nil {
-		t.Fatal(err)
-	}
-	res.Body.Close()
-	if res.StatusCode != http.StatusSeeOther {
-		t.Fatalf("opening the panel URL gave %d", res.StatusCode)
-	}
-	var found bool
-	for _, c := range res.Cookies() {
-		if c.Name == "rd_session" && c.Value == p.token && c.HttpOnly {
-			found = true
+	for _, bad := range []string{`src="/`, `href="/`, `<script src=`, "<link rel=", "127.0.0.1", "localhost"} {
+		if strings.Contains(html, bad) {
+			t.Fatalf("the window still loads something from outside itself: %s", bad)
 		}
 	}
-	if !found {
-		t.Fatal("no HttpOnly session cookie was set")
+	for _, need := range []string{"<style>", "data:font/woff2", "Segoe UI Variable"} {
+		if !strings.Contains(html, need) {
+			t.Fatalf("the document is missing %s", need)
+		}
+	}
+}
+
+func TestThePreviewIsTheSameWindow(t *testing.T) {
+	out := filepath.Join(t.TempDir(), "preview.html")
+	if err := writePreview(out, ""); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	html := string(b)
+	if !strings.Contains(html, "window.rp") {
+		t.Fatal("the preview has no stand-in bridge")
+	}
+	if strings.Contains(html, bridgePlaceholder) {
+		t.Fatal("the preview left the bridge placeholder in")
+	}
+	if strings.Contains(html, "127.0.0.1") {
+		t.Fatal("the preview reaches for a local server")
 	}
 }

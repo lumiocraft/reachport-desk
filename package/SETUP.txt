@@ -1,31 +1,36 @@
-Reachport Desk - setup (about 3 minutes)
+Reachport Desk - setup notes
+============================
 
-1. Extract this whole zip into a folder you will keep, for example C:\ReachportDesk.
-2. Double-click Install.bat. It reads out each step and says whether the program is
-   running. Your browser then opens the control panel.
-3. In the panel, paste a bot token. To get one (free): in Telegram open @BotFather,
-   send /newbot, pick any name and a username ending in "bot", copy the token it sends.
-4. Open your new bot in Telegram and press Start. The panel shows a 6-digit code;
-   type it to the bot. Done: the panel and the chat both work from now on.
+Install
+  1. Run ReachportDesk-Setup-2.2.0.exe. No administrator password is needed: it
+     installs for you alone, in %LOCALAPPDATA%\Programs\ReachportDesk.
+  2. Open "Reachport Desk" from the Start Menu.
+  3. Paste a bot token into the window. Get one free in Telegram: @BotFather,
+     /newbot, pick a name and a username ending in "bot", copy the token.
+  4. Open your bot in Telegram, press Start, and type the 6-digit code the window
+     shows. That code proves you are the person at this laptop.
 
-From then on it starts with Windows and tells you "Laptop is on" in Telegram each time
-the laptop starts or wakes up. To remove it: double-click Uninstall.bat.
+The window is the program. No browser opens, ever, and nothing listens on a port.
+Closing the window stops the program; opening it again from the Start Menu brings
+the window back.
 
-Notes
-- Only the Telegram account you paired can control the laptop.
-- The panel is served on 127.0.0.1 only: no port is open to your network.
-- It cannot turn on a laptop that is fully powered off, and cannot hear you while it sleeps.
-- Windows SmartScreen may warn because the program is not code-signed: More info, Run anyway.
-- Keep the folder where it is (the startup entry points to it). If you move it, run
-  Install.bat again.
-- config.ini holds the token and two settings: close_timeout_seconds (how long apps get to
-  close during a safe shutdown) and never_close (programs that must never be closed,
-  for example never_close=AnyDesk).
+Uninstall
+  Windows Settings > Apps > Installed apps > Reachport Desk > Uninstall.
+  Your config.ini is kept unless you say otherwise, so a later install remembers
+  your bot and your paired account.
 
-بالعربي
-1. فك ضغط الملف كله في فولدر هتسيبه مكانه، مثلا C:\ReachportDesk
-2. دوس دبل كليك على Install.bat، وبعدها هيفتح المتصفح على لوحة التحكم.
-3. الصق التوكن: افتح @BotFather في تليجرام، ابعت /newbot، اختار اسم وusername ينتهي بـ bot،
-   وانسخ التوكن اللي هيبعته.
-4. افتح البوت بتاعك واضغط Start، واكتب الكود اللي هيظهر في اللوحة.
-لو ظهر تحذير SmartScreen: More info ثم Run anyway. للإلغاء: Uninstall.bat
+The zip instead
+  ReachportDesk-Windows.zip needs no install: unzip it into a folder you keep and
+  run ReachportDesk.exe. config.ini is created next to the program.
+
+Settings (config.ini, in the program's folder)
+  close_timeout_seconds  how long apps get to close politely (5 to 600, default 30)
+  never_close            programs whose windows must never be closed, comma
+                         separated, without .exe. Example: never_close=AnyDesk
+
+Arabic / بالعربي
+  شغّل ملف ReachportDesk-Setup-2.2.0.exe. مش محتاج صلاحيات مدير: البرنامج بيتثبت
+  في حسابك أنت، وتلاقيه في قائمة ابدأ باسم Reachport Desk. افتحه، والصق توكن البوت
+  اللي بتجيبه من @BotFather في تيليجرام، وبعدين افتح البوت في تيليجرام واضغط Start
+  واكتب الكود السداسي اللي بيظهر في النافذة. البرنامج مش بيفتح متصفح أبدًا.
+  لإزالته: الإعدادات > التطبيقات > Reachport Desk > إزالة.

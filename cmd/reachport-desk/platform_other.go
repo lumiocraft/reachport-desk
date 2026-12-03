@@ -5,8 +5,6 @@ package main
 import (
 	"errors"
 	"os"
-	"os/exec"
-	"runtime"
 )
 
 // The non-Windows build exists so the logic, the tests and the panel can run
@@ -46,17 +44,6 @@ func startDetached(exe string) {}
 
 func autostartEnabled() bool     { return false }
 func setAutostart(on bool) error { return errUnsupported }
-
-// openPanel hands a loopback URL to the desktop's default browser.
-func openPanel(url string) error {
-	opener := "xdg-open"
-	if runtime.GOOS == "darwin" {
-		opener = "open"
-	}
-	c := exec.Command(opener, url)
-	c.Stdout, c.Stderr = os.Stderr, os.Stderr
-	return c.Start()
-}
 
 func hostName() string {
 	h, _ := os.Hostname()

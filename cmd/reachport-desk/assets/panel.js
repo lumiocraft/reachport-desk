@@ -1,10 +1,11 @@
-// Reachport Desk — control panel.
-// Talks only to the local program on 127.0.0.1. Every action here is the same
-// action the Telegram buttons run, so there is one behaviour, not two.
+// Reachport Desk — the program's window.
+// There is no server and no page here: the window host binds `window.rp` before
+// this script runs, and every call lands on the same Desk method the Telegram
+// buttons use. One behaviour, not two.
 
 const $ = (id) => document.getElementById(id);
 const el = {
-  setup: $("setup"), dash: $("dash"), pageSub: $("page-sub"), linkChip: $("link-chip"), linkText: $("link-text"),
+  setup: $("setup"), dash: $("dash"), pageTitle: $("page-title"), pageSub: $("page-sub"), linkChip: $("link-chip"), linkText: $("link-text"),
   hostChip: $("host-chip"), verChip: $("ver-chip"), tgLink: $("tg-link"), footVer: $("foot-ver"),
   pairBanner: $("pair-banner"), pairCode: $("pair-code"), pairLeft: $("pair-left"),
 batPct: $("bat-pct"), batState: $("bat-state"), batBar: $("bat-bar"),
@@ -27,23 +28,34 @@ let pairLeft = 0;
 let pendingPower = null;
 let settingsDirty = false;
 
-// ---------- helpers ----------
+// ---------- the program ----------
 
-async function api(path, body) {
-  const opts = body === undefined
-    ? { headers: { Accept: "application/json" } }
-    : {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(body),
-      };
-  const res = await fetch(path, opts);
-  const text = await res.text();
-  let data = {};
-  try { data = text ? JSON.parse(text) : {}; } catch { /* non-JSON body */ }
-  if (!res.ok) throw new Error(data.error || `Request failed (${res.status})`);
-  return data;
+const rp = window.rp || {};
+
+async function call(name, ...args) {
+  const fn = rp[name];
+  if (typeof fn !== "function") {
+    throw new Error("This window is not connected to the program.");
+  }
+  try {
+    return await fn(...args);
+  } catch (err) {
+    const text = typeof err === "string" ? err : (err && err.message) || "";
+    throw new Error(text || "The program could not do that.");
+  }
 }
+
+const api = {
+  state: () => call("state"),
+  apps: () => call("apps"),
+  do: async (action, arg = "") => {
+    const message = await call("do", action, arg);
+    return { message: typeof message === "string" ? message : "" };
+  },
+  settings: (settings) => call("settings", settings),
+  token: (token) => call("token", token),
+  screenshot: () => call("screenshot"),
+};
 
 function toast(text, kind = "ok") {
   const t = document.createElement("div");
@@ -70,7 +82,7 @@ function duration(sec) {
 
 function clock(iso) {
   const d = new Date(iso);
-  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false });
 }
 
 function setText(node, value) {
@@ -86,6 +98,32 @@ function toneFor(pct, goodHigh = true) {
   if (pct >= 20) return goodHigh ? "ok" : "";
   if (pct >= 10) return "warn";
   return "bad";
+}
+
+// ---------- sections ----------
+
+const sections = {
+  overview: "Overview",
+  controls: "Controls",
+  windows: "Open windows",
+  settings: "Settings",
+};
+
+function showSection(name) {
+  if (!sections[name]) name = "overview";
+  for (const page of document.querySelectorAll(".page")) {
+    page.classList.toggle("is-active", page.dataset.page === name);
+  }
+  for (const item of document.querySelectorAll(".nav-item")) {
+    item.classList.toggle("is-active", item.dataset.goto === name);
+  }
+  setText(el.pageTitle, sections[name]);
+  const content = document.querySelector(".content");
+  if (content) content.scrollTop = 0;
+}
+
+for (const item of document.querySelectorAll(".nav-item")) {
+  item.addEventListener("click", () => showSection(item.dataset.goto));
 }
 
 // ---------- render ----------
@@ -243,7 +281,7 @@ let lastApps = "";
 async function refreshApps() {
   if (!state || state.needs_setup) return;
   try {
-    const { apps } = await api("/api/apps");
+    const { apps } = await api.apps();
     const key = JSON.stringify(apps);
     if (key === lastApps) return;
     lastApps = key;
@@ -287,12 +325,12 @@ async function refreshApps() {
 
 async function run(action, label) {
   try {
-    const res = await api("/api/do", { action, arg: "" });
+    const res = await api.do(action);
     if (res.message) toast(res.message, res.kind || "ok");
     else if (label) toast(label, "ok");
     if (action === "screenshot") {
       el.shotTime.textContent = new Date().toLocaleTimeString();
-      el.shotImg.src = "/api/screenshot.jpg?t=" + Date.now();
+      el.shotImg.src = await api.screenshot();
       el.shot.showModal();
     }
     refresh();
@@ -350,7 +388,7 @@ el.openForm.addEventListener("submit", async (e) => {
   const name = el.openName.value.trim();
   if (!name) return;
   try {
-    const res = await api("/api/do", { action: "open", arg: name });
+    const res = await api.do("open", name);
     toast(res.message || "Opened " + name);
     el.openName.value = "";
     refreshApps();
@@ -367,7 +405,7 @@ el.settingsForm.addEventListener("submit", async (e) => {
     autostart: el.autostart.checked,
   };
   try {
-    await api("/api/settings", body);
+    await api.settings(body);
     settingsDirty = false;
     toast("Settings saved");
     refresh();
@@ -385,7 +423,7 @@ el.tokenForm.addEventListener("submit", async (e) => {
   el.connect.disabled = true;
   el.connect.textContent = "Checking…";
   try {
-    await api("/api/token", { token: el.token.value.trim() });
+    await api.token(el.token.value.trim());
     toast("Connected to Telegram");
     el.token.value = "";
     await refresh();
@@ -402,12 +440,12 @@ el.tokenForm.addEventListener("submit", async (e) => {
 
 async function refresh() {
   try {
-    const s = await api("/api/state");
+    const s = await api.state();
     render(s);
     if (!s.needs_setup) refreshApps();
   } catch (err) {
     el.linkChip.className = "chip is-bad";
-    setText(el.linkText, "Panel not reachable");
+    setText(el.linkText, "Program not answering");
   }
 }
 

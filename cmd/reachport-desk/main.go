@@ -1,15 +1,11 @@
 package main
 
 import (
-	"context"
 	"fmt"
 	"log"
-	"net"
 	"os"
-	"os/signal"
 	"path/filepath"
 	"strings"
-	"time"
 )
 
 var version = "dev"
@@ -54,8 +50,22 @@ func main() {
 		case "version", "--version":
 			fmt.Println("Reachport Desk", version)
 			return
-		case "open":
-			openRunningPanel(dir)
+		case "preview":
+			// Writes the window's document to a file, so the interface can be
+			// looked at on a machine without Windows. Not part of the app's use.
+			out := "reachport-preview.html"
+			mode := ""
+			if len(os.Args) > 2 {
+				out = os.Args[2]
+			}
+			if len(os.Args) > 3 {
+				mode = os.Args[3]
+			}
+			if err := writePreview(out, mode); err != nil {
+				fmt.Fprintln(os.Stderr, err)
+				os.Exit(1)
+			}
+			fmt.Println(out)
 			return
 		case "demo":
 			runDemo(version, dir)
@@ -68,90 +78,27 @@ func main() {
 	quiet := len(os.Args) > 1 && os.Args[1] == "--autostart"
 
 	if !singleInstance() {
-		logger.Printf("already running, opening its panel instead")
-		if !quiet {
-			if !openRunningPanel(dir) {
-				notify("Reachport Desk", "Reachport Desk is already running. Its panel could not be opened; close it from Task Manager and start it again.")
-			}
+		logger.Printf("already running, asking it for its window")
+		if !quiet && !requestShow() {
+			logger.Printf("the running copy did not answer")
 		}
 		return
 	}
 
 	desk := NewDesk(version, dir, logger)
-	panel, err := NewPanel(desk)
-	if err != nil {
-		logger.Printf("could not start the panel: %v", err)
-		os.Exit(1)
-	}
-	defer panel.Close()
-	writePanelURL(dir, panel.URL())
-	defer clearPanelURL(dir)
 
 	notifier = func(title, text string) {
 		desk.act.Add("info", strings.TrimSpace(title+": "+text))
 		logger.Printf("notice: %s: %s", title, text)
 	}
 
-	// The panel is the program's window. A person starting it gets it; Windows
-	// starting it at sign-in does not, unless there is nothing set up yet.
-	if !quiet || desk.NeedsSetup() {
-		if err := openPanel(panel.URL()); err != nil {
-			logger.Printf("could not open the panel in a browser: %v", err)
-		}
+	// The window is the program. Closing it ends the program; started by Windows
+	// at sign-in it opens hidden, so the bot runs without a window on screen.
+	if err := runApp(desk, logger, quiet); err != nil {
+		logger.Printf("could not open the window: %v", err)
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
 	}
-
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
-	defer stop()
-	go desk.Start(ctx)
-
-	if desk.NeedsSetup() {
-		logger.Printf("waiting for the bot token from the panel")
-	} else {
-		logger.Printf("running")
-	}
-
-	// Keep the process alive while the panel and the bot do the work. On Windows
-	// this build has no console, so there is nothing to read from stdin.
-	tick := time.NewTicker(time.Hour)
-	defer tick.Stop()
-	for {
-		select {
-		case <-ctx.Done():
-			return
-		case <-tick.C:
-		}
-	}
-}
-
-// openRunningPanel reads the panel URL the running instance published and hands
-// it to the browser, so a second double-click opens the same window instead of
-// starting a second copy.
-func openRunningPanel(dir string) bool {
-	url, err := os.ReadFile(panelURLPath(dir))
-	if err != nil {
-		return false
-	}
-	addr := strings.TrimPrefix(strings.TrimSpace(string(url)), "http://")
-	host := addr
-	if i := strings.IndexAny(addr, "/?"); i >= 0 {
-		host = addr[:i]
-	}
-	c, err := net.DialTimeout("tcp", host, 700*time.Millisecond)
-	if err != nil {
-		return false
-	}
-	c.Close()
-	return openPanel(strings.TrimSpace(string(url))) == nil
-}
-
-func panelURLPath(dir string) string { return filepath.Join(dir, "panel.url") }
-
-func writePanelURL(dir, url string) {
-	_ = os.WriteFile(panelURLPath(dir), []byte(url), 0o600)
-}
-
-func clearPanelURL(dir string) {
-	_ = os.Remove(panelURLPath(dir))
 }
 
 // openLog opens reachport.log next to the program (or in the temp folder if that is not writable).

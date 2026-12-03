@@ -1,5 +1,28 @@
 # Changelog
 
+## 2.2.0
+
+Reachport Desk is an installed Windows program now, not a page in a browser.
+
+- **The window is the program.** The control panel was a loopback web server and
+  a browser tab. It is a Win32 window with a WebView2 control, drawn from one
+  document compiled into the executable: no server, no port, no session token,
+  no browser, and no page on disk. Closing the window ends the program.
+- **Windows 11 look.** A navigation rail with Overview, Controls, Open windows and
+  Settings; one neutral grey ramp and a single warm amber accent that marks the
+  one action on a screen; 4px control corners, 8px card corners, Segoe UI
+  Variable; red, green and amber only where they mean something. Light and dark
+  follow the Windows theme.
+- **A real installer.** `ReachportDesk-Setup-<version>.exe` installs for the
+  current user with no administrator prompt, adds Start Menu and optional desktop
+  shortcuts, an Apps & features entry and an uninstaller, offers start-with-Windows,
+  and checks for the WebView2 runtime on Windows 10.
+- **No browser, ever.** The `open_panel` setting and the "Open Panel" shortcut are
+  gone. Started at sign-in the program runs with no window on screen; opening it
+  from the Start Menu shows the window of the copy that is already running.
+- `ReachportDesk.exe preview <file>` writes the window's document to a file so the
+  interface can be rendered and inspected on a machine that is not Windows.
+
 ## 2.1.0
 
 The panel rebuilt as liquid glass, and the app list stops offering the NVIDIA overlay.

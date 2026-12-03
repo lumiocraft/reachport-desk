@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"image"
 	"image/color"
@@ -111,7 +112,10 @@ func demoShot() ([]byte, error) {
 
 // runDemo serves the panel against the demo machine. Used for screenshots, for
 // review, and for anyone who wants to see the interface before installing.
-func runDemo(version, dir string) {
+// newDemoDesk is the desk the demo and the preview draw: a machine that is not
+// there, so the window can be looked at without a Windows laptop and without a
+// single piece of the owner's data.
+func newDemoDesk(version, dir, mode string) *Desk {
 	logger := log.New(os.Stderr, "demo ", log.LstdFlags)
 	d := &Desk{
 		version: version,
@@ -124,10 +128,10 @@ func runDemo(version, dir string) {
 		demo:    true,
 	}
 	d.cfg = Config{Token: "123456789:AAEdemo", OwnerID: 82415903, CloseTimeoutSeconds: 30}
-	switch {
-	case len(os.Args) > 2 && os.Args[2] == "setup":
+	switch mode {
+	case "setup":
 		d.cfg = Config{CloseTimeoutSeconds: 30}
-	case len(os.Args) > 2 && os.Args[2] == "pair":
+	case "pair":
 		d.cfg = Config{Token: "123456789:AAEdemo", CloseTimeoutSeconds: 30}
 	}
 	d.botName = "reachport_desk_bot"
@@ -149,17 +153,57 @@ func runDemo(version, dir string) {
 		{"ok", "Asked chrome to close"},
 		{"ok", "Brightness 60%"},
 	} {
+		if mode == "pair" && i < 5 {
+			continue // not paired yet, so nothing has been paired
+		}
 		d.act.AddAt(e[0], e[1], time.Now().Add(-time.Duration(70-10*i)*time.Minute))
 	}
+	return d
+}
 
-	p, err := NewPanel(d)
-	if err != nil {
+// runDemo opens the window on the stand-in machine. It is how the screenshots are
+// taken and how the interface is reviewed without a Windows laptop.
+func runDemo(version, dir string) {
+	mode := ""
+	if len(os.Args) > 2 {
+		mode = os.Args[2]
+	}
+	if err := runApp(newDemoDesk(version, dir, mode), log.New(os.Stderr, "demo ", log.LstdFlags), false); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	fmt.Println(p.URL())
-	if err := openPanel(p.URL()); err != nil {
-		fmt.Fprintln(os.Stderr, "open this in a browser:", p.URL())
+}
+
+// writePreview writes the window's document to a file with a stand-in bridge, so
+// the interface can be rendered and inspected on a machine that is not Windows.
+// Nothing in the shipped program uses this.
+func writePreview(out, mode string) error {
+	d := newDemoDesk(version, ".", mode)
+	state := d.Snapshot()
+	apps, _ := d.Apps()
+
+	stateJSON, err := json.Marshal(state)
+	if err != nil {
+		return err
 	}
-	select {}
+	appsJSON, err := json.Marshal(map[string]any{"apps": apps})
+	if err != nil {
+		return err
+	}
+	stub := "<script>\n" +
+		"window.rp = {\n" +
+		"  state: () => Promise.resolve(" + string(stateJSON) + "),\n" +
+		"  apps: () => Promise.resolve(" + string(appsJSON) + "),\n" +
+		"  do: (a, arg) => Promise.resolve('Done.'),\n" +
+		"  settings: () => Promise.resolve(null),\n" +
+		"  token: () => Promise.resolve(null),\n" +
+		"  screenshot: () => Promise.reject(new Error('preview')),\n" +
+		"};\n" +
+		"</script>"
+
+	html, err := uiHTML(stub)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(out, []byte(html), 0o644)
 }
