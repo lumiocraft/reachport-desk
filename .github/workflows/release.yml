@@ -14,7 +14,7 @@ jobs:
           go-version: "1.22"
       - run: go test -count=1 ./...
       - run: sudo apt-get update && sudo apt-get install -y nsis
-      - run: ./scripts/build.sh "${GITHUB_REF_NAME}"
+      - run: ./scripts/build.sh "${GITHUB_REF_NAME#v}"
       - uses: softprops/action-gh-release@v2
         with:
           generate_release_notes: true
