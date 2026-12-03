@@ -5,7 +5,9 @@
 <title>Reachport Desk — chat preview</title>
 <style>
   /* A drawing of the chat, built from the exact strings the bot sends.
-     It is a design preview, not a screenshot of Telegram. */
+     It is a design preview, not a screenshot of Telegram.
+     Same room as the panel: warm dark, glass, amber for the action, teal for
+     live, rose for destructive. No blue. */
   @font-face {
     font-family: "Inter";
     font-weight: 400 700;
@@ -14,60 +16,98 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    padding: 28px;
-    background: #0b0c0e;
+    padding: 34px;
+    min-height: 100vh;
+    background: #14110e;
     font-family: "Inter", "Segoe UI", system-ui, sans-serif;
     display: flex;
     justify-content: center;
-  }
-  .phone {
-    width: 420px;
-    border-radius: 26px;
+    position: relative;
     overflow: hidden;
-    background: #0e1621;
-    border: 1px solid #232b36;
-    box-shadow: 0 30px 80px rgba(0,0,0,.55);
+  }
+  /* the same three colour fields the panel sits in */
+  .orb { position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; }
+  .o1 { width: 620px; height: 620px; left: -160px; top: -200px; background: #b5651f; opacity: .5; }
+  .o2 { width: 560px; height: 560px; right: -180px; top: 60px; background: #1f7a6c; opacity: .4; }
+  .o3 { width: 520px; height: 520px; left: 40%; bottom: -260px; background: #8e3b2c; opacity: .4; }
+
+  .wrap { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; }
+
+  .phone {
+    width: 430px;
+    border-radius: 30px;
+    overflow: hidden;
+    background: linear-gradient(160deg, rgba(255,248,236,.10), rgba(255,248,236,.035));
+    border: 1px solid rgba(255,246,230,.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255,246,230,.22),
+      0 40px 90px rgba(0,0,0,.55);
+    backdrop-filter: blur(26px) saturate(150%);
+    -webkit-backdrop-filter: blur(26px) saturate(150%);
   }
   .chat-head {
     display: flex; align-items: center; gap: 12px;
-    padding: 12px 16px; background: #17212b; border-bottom: 1px solid #101820;
+    padding: 14px 18px;
+    background: rgba(0,0,0,.26);
+    border-bottom: 1px solid rgba(255,246,230,.08);
   }
   .avatar {
-    width: 34px; height: 34px; border-radius: 50%; background: #17181a;
+    width: 38px; height: 38px; border-radius: 50%;
+    background: linear-gradient(160deg, rgba(255,248,236,.16), rgba(255,248,236,.05));
+    border: 1px solid rgba(255,246,230,.16);
     display: grid; place-items: center; flex: none;
   }
-  .avatar svg { width: 22px; height: 22px; }
-  .who b { display: block; color: #fff; font-size: 14px; font-weight: 600; }
-  .who span { color: #7d8b99; font-size: 11.5px; }
-  .body { padding: 14px 12px 18px; display: grid; gap: 10px; }
+  .avatar svg { width: 23px; height: 23px; }
+  .who b { display: block; color: #f1ebe0; font-size: 14.5px; font-weight: 650; letter-spacing: -.01em; }
+  .who span { color: #7d7466; font-size: 11.5px; }
+  .body { padding: 16px 14px 20px; display: grid; gap: 11px; }
 
   .bubble {
-    background: #182533; border-radius: 12px 12px 12px 4px;
-    padding: 8px 11px 6px; color: #eef2f6; font-size: 13.5px; line-height: 1.45;
-    max-width: 330px;
+    background: rgba(255,248,236,.07);
+    border: 1px solid rgba(255,246,230,.09);
+    border-radius: 18px 18px 18px 6px;
+    padding: 10px 13px 8px;
+    color: #f1ebe0;
+    font-size: 13.5px;
+    line-height: 1.48;
+    max-width: 344px;
+    box-shadow: inset 0 1px 0 rgba(255,246,230,.1);
   }
   .txt { white-space: pre-wrap; }
-  .bubble .time { display: block; text-align: right; color: #6b7885; font-size: 10.5px; margin-top: 3px; }
-  .keys { display: grid; gap: 4px; margin-top: 6px; }
-  .row { display: grid; gap: 4px; grid-auto-flow: column; }
+  .bubble .time { display: block; text-align: right; color: #7d7466; font-size: 10.5px; margin-top: 5px; }
+  .keys { display: grid; gap: 5px; margin-top: 8px; }
+  .row { display: grid; gap: 5px; grid-auto-flow: column; }
   .key {
-    background: rgba(255,255,255,.055); border-radius: 7px; text-align: center;
-    color: #79b8f3; font-size: 12.5px; padding: 8px 4px; font-weight: 500;
+    background: rgba(0,0,0,.3);
+    border: 1px solid rgba(255,246,230,.07);
+    border-radius: 10px;
+    text-align: center;
+    color: #ded4c4;
+    font-size: 12.5px;
+    padding: 9px 6px;
+    font-weight: 500;
   }
-  .key.back { color: #93a4b3; }
-  .key.danger { color: #f0857a; }
-  .key.yes { color: #79b8f3; }
-  .caption { color: #5f6b77; font-size: 11px; margin: 16px 4px 0; text-align: center; }
+  .key.back { color: #7d7466; }
+  .key.danger { color: #e0705f; border-color: rgba(224,112,95,.3); background: rgba(224,112,95,.1); }
+  .key.yes {
+    color: #2a1a08;
+    background: #e9a24b;
+    border-color: rgba(255,255,255,.24);
+    font-weight: 600;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 4px 14px rgba(233,162,75,.2);
+  }
+  .caption { color: #7d7466; font-size: 11px; margin: 18px 4px 0; text-align: center; max-width: 430px; }
 </style>
 </head>
 <body>
-<div>
+<i class="orb o1"></i><i class="orb o2"></i><i class="orb o3"></i>
+<div class="wrap">
   <div class="phone">
     <div class="chat-head">
       <div class="avatar">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <g fill="none" stroke="#f4f3ef" stroke-width="1.6"><circle cx="9.4" cy="12" r="5.4"/><circle cx="14.6" cy="12" r="5.4"/></g>
-          <circle cx="12" cy="12" r="1.6" fill="#e17a5e"/>
+          <g fill="none" stroke="#f1ebe0" stroke-width="1.6"><circle cx="9.4" cy="12" r="5.4"/><circle cx="14.6" cy="12" r="5.4"/></g>
+          <circle cx="12" cy="12" r="1.6" fill="#e9a24b"/>
         </svg>
       </div>
       <div class="who"><b>Reachport Desk</b><span>bot</span></div>

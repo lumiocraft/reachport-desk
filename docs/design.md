@@ -20,23 +20,24 @@ The old version talked to people through Windows message boxes and a PowerShell 
 
 ## Visual language
 
-Paper and ink, hairline rules, one accent.
+Liquid glass over a warm dark room.
 
-| | Light | Dark |
+| | Dark | Light |
 |---|---|---|
-| Paper | `#f4f3ef` | `#131416` |
-| Surface | `#ffffff` | `#191a1d` |
-| Rule | `#e3e1da` | `#2a2c31` |
-| Ink | `#17181a` | `#eceae4` |
-| Muted | `#6d6e69` | `#9b9c96` |
-| Accent (brick) | `#a2371f` | `#e17a5e` |
-| Ok | `#2c6b4c` | `#6fbd93` |
+| Room | `#14110e` | `#efe7d8` |
+| Ink | `#f1ebe0` | `#2b2218` |
+| Muted | `#b4a998` | `#65584a` |
+| Amber (action) | `#e9a24b` | `#c9741a` |
+| Teal (live) | `#5fc4b0` | `#1f8a78` |
+| Rose (destructive) | `#e0705f` | `#c4472f` |
 
-- **Colour means something or it is not used.** Brick only for destructive actions and the brand dot; green only for a live connection; amber only for a warning. Everything else is ink on paper.
-- **No gradients, no glass, no coloured shadows, no emoji.** Those are the things that make an interface look generated rather than designed. The one soft edge is the 10px blur behind the sticky top bar.
-- **Type**: Inter for the interface (bundled, OFL, so the panel looks the same on every machine), Cascadia Mono or the system monospace for numbers, so digits do not jitter as they change. Labels are 11px uppercase with 0.1em tracking; body is 13 to 14px; the battery number is the only thing above 21px.
-- **Radii**: 12px for cards, 8px for controls, 999px for status chips and toasts. One scale, used everywhere.
-- **Density**: 20px card padding, 16px gutters, 60px top bar. Cards are sections, not floating tiles: no drop shadows except a 1px hint, no nested boxes.
+- **Glass, not paper.** Every pane is one material: a low-alpha warm gradient, a 1px light edge, an inset highlight along the top, a soft outer shadow, and `backdrop-filter: blur(26px) saturate(150%)`. A single radial sheen sits at the top-left of each pane. It is declared once, in the `card, setup-card, banner, dialog, toast, topbar` rule, so the whole panel is one material rather than a pile of similar ones.
+- **Something to blur.** Glass needs a room behind it: three drifting colour fields (amber, teal, rust) at 80px blur, a film of grain at 4.5%, and a vignette that darkens the edges. They are fixed, decorative, `aria-hidden`, and stop animating under `prefers-reduced-motion`.
+- **Colour means something or it is not used.** Amber is the action you can take, teal is live (a connected bot, an ok activity line, the battery filling), rose is destructive and nothing else. There is no blue and no purple anywhere in the interface, including the chat drawing.
+- **Type**: Inter for the interface (bundled, OFL, so the panel looks the same on every machine), Cascadia Mono or the system monospace for numbers, so digits do not jitter as they change. Labels are 11px uppercase with 0.11em tracking; body is 13 to 14px; the battery number is the largest thing on the page at 48px.
+- **Radii**: 22px for panes, 14px for controls, 999px for chips, pills and toasts. One scale, used everywhere.
+- **Depth is light, not lines.** Panes are separated by their edges and shadows, not by hairline rules; the only 1px rules left are inside a pane, where they separate rows of content.
+- **Density**: 20 to 22px pane padding, 18px gutters, 64px top bar.
 
 ## Interaction rules
 
@@ -54,5 +55,5 @@ Setup is a three-step card, not a wizard: what to do in BotFather, what the toke
 ## What is deliberately not here
 
 - No tray icon yet. The panel is opened by the program and reopened by starting the program again. A tray icon is the natural next step and needs its own Win32 work.
-- No theme switch. It follows the system, like the rest of Windows.
+- No theme switch. It follows the system, like the rest of Windows. `html[data-theme="dark|light"]` exists only so the demo and the screenshots can pin a theme; nothing in the panel sets it.
 - No settings for things nobody changes: the poll interval, the confirmation lifetime and the force-close grace are constants with a comment.

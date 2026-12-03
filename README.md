@@ -44,6 +44,12 @@ These are real screenshots of the program running with a stand-in machine (`Reac
 
 Done. It now starts with Windows and messages you **"Laptop is on"** (time, battery, buttons) every time the laptop starts or wakes from sleep. Remove it with **Uninstall.bat**.
 
+The release also carries **SHA256SUMS.txt**. To check the zip you downloaded is the one that was built:
+
+```
+sha256sum -c SHA256SUMS.txt
+```
+
 Windows may show "protected your PC" because the program is not code-signed: **More info → Run anyway**.
 
 ## The panel
@@ -102,7 +108,7 @@ Details and how to report a problem: [SECURITY.md](SECURITY.md). Anyone who cont
 
 ```
 go test ./...
-./scripts/build.sh v2.0.0     # dist/ReachportDesk.exe and dist/ReachportDesk-Windows.zip
+./scripts/build.sh v2.1.0     # dist/ReachportDesk.exe and dist/ReachportDesk-Windows.zip
 ```
 
 Needs Go 1.22+ and `zip`. The icon, the version info shown in Explorer's Properties and the manifest (DPI aware, no admin rights) live in `cmd/reachport-desk/rsrc_windows_amd64.syso`, built from `winres/`.
